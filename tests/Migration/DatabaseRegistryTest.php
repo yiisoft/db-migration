@@ -11,6 +11,8 @@ use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Migration\DatabaseConfig;
 use Yiisoft\Db\Migration\DatabaseRegistry;
 use Yiisoft\Db\Migration\Informer\NullMigrationInformer;
+use Yiisoft\Db\Migration\MigrationHistoryInterface;
+use Yiisoft\Db\Migration\RevertibleMigrationInterface;
 use Yiisoft\Injector\Injector;
 
 final class DatabaseRegistryTest extends TestCase
@@ -98,6 +100,39 @@ final class DatabaseRegistryTest extends TestCase
             'analytics' => $config,
         ]);
         self::assertSame(['maps', 'analytics'], $registry->getNames());
+    }
+
+    public function testCustomHistoryForNamedDatabase(): void
+    {
+        $history = $this->createMock(MigrationHistoryInterface::class);
+        $history->method('getStorageName')->willReturn('analytics_history');
+        $history->method('getMigrationNameLimit')->willReturn(80);
+        $history->expects(self::once())->method('getHistory')->with(1)->willReturn([self::class => 123]);
+        $history->expects(self::once())->method('update')->with([self::class], []);
+        $config = new DatabaseConfig($this->createMock(ConnectionInterface::class), history: $history);
+        $registry = new DatabaseRegistry(new Injector(), new NullMigrationInformer(), ['analytics' => $config]);
+
+        $migrator = $registry->createSetup('analytics')->migrator;
+
+        self::assertSame('analytics_history', $migrator->getHistoryTable());
+        self::assertSame(80, $migrator->getMigrationNameLimit());
+        $migrator->updateHistory([self::class], []);
+        self::assertSame([self::class => 123], $migrator->getHistory(1));
+    }
+
+    public function testCustomHistoryRecordsAppliedAndRevertedMigrations(): void
+    {
+        $migration = $this->createMock(RevertibleMigrationInterface::class);
+        $history = $this->createMock(MigrationHistoryInterface::class);
+        $history->expects(self::exactly(2))->method('initialize');
+        $history->expects(self::once())->method('add')->with($migration::class);
+        $history->expects(self::once())->method('remove')->with($migration::class);
+        $config = new DatabaseConfig($this->createMock(ConnectionInterface::class), history: $history);
+        $registry = new DatabaseRegistry(new Injector(), new NullMigrationInformer(), ['analytics' => $config]);
+        $migrator = $registry->createSetup('analytics')->migrator;
+
+        $migrator->up($migration);
+        $migrator->down($migration);
     }
 
     public function testCreateSetup(): void

@@ -89,6 +89,11 @@ database.
 History is stored in each database's own `migration` table, using its configured table prefix. If you configure multiple
 names for the same physical database and want independent histories, give each a different `historyTable` value.
 
+To customize how a named database stores history, pass a `MigrationHistoryInterface` implementation as the
+`history` argument of `DatabaseConfig`. Use the same connection as the migrations so history changes participate
+in the migration transaction. The implementation provides its own storage name and migration name limit.
+The `historyTable` and `migrationNameLimit` settings apply only to the default `DbMigrationHistory` implementation.
+
 ## Revert or redo a migration
 
 Revert the last `maps` migration:

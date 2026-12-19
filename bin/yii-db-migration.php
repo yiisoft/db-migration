@@ -53,6 +53,12 @@ return [
     'sourcePaths' => [],
 
     /**
+     * Optional Yiisoft\Db\Migration\MigrationHistoryInterface instance for the same database.
+     * When provided, it replaces the historyTable and migrationNameLimit settings.
+     */
+    'history' => null,
+
+    /**
      * The name of the database table for storing migration history information.
      */
     'historyTable' => '{{%migration}}',

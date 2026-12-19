@@ -16,6 +16,7 @@ use Yiisoft\Db\Migration\Command\UpdateCommand;
 use Yiisoft\Db\Migration\DatabaseConfig;
 use Yiisoft\Db\Migration\DatabaseRegistry;
 use Yiisoft\Db\Migration\Informer\ConsoleMigrationInformer;
+use Yiisoft\Db\Migration\MigrationHistoryInterface;
 use Yiisoft\Db\Migration\Migrator;
 use Yiisoft\Db\Migration\Runner\DownRunner;
 use Yiisoft\Db\Migration\Runner\UpdateRunner;
@@ -47,6 +48,7 @@ if (!file_exists($configFile)) {
  *     db: ConnectionInterface|null,
  *     databases?: array<string, DatabaseConfig>,
  *     useTablePrefix: bool,
+ *     history?: MigrationHistoryInterface|null,
  *     historyTable: string,
  *     migrationNameLimit: int|null,
  *     maxSqlOutputLength: int|null,
@@ -68,7 +70,8 @@ $migrator = new Migrator(
     $migrationInformer,
     $params['historyTable'],
     $params['migrationNameLimit'],
-    $params['maxSqlOutputLength']
+    $params['maxSqlOutputLength'],
+    $params['history'] ?? null,
 );
 $createService = new CreateService($db, $params['useTablePrefix'], $params['newMigrationTransactional'] ?? null);
 $downRunner = new DownRunner($migrator);

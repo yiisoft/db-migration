@@ -2,7 +2,7 @@
 
 ## 2.2.1 under development
 
-- no changes in this release.
+- Enh #377: Extract migration history storage from `Migrator` into `MigrationHistoryInterface` (@samdark)
 
 ## 2.2.0 October 18, 2026
 

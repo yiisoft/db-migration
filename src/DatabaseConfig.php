@@ -29,5 +29,6 @@ final class DatabaseConfig
         public readonly bool $useTablePrefix = CreateService::DEFAULT_USE_TABLE_PREFIX,
         public readonly ?int $maxSqlOutputLength = null,
         public readonly ?bool $newMigrationTransactional = null,
+        public readonly ?MigrationHistoryInterface $history = null,
     ) {}
 }
