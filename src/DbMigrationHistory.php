@@ -12,6 +12,12 @@ use Yiisoft\Db\Schema\Column\ColumnBuilder;
 
 use const SORT_DESC;
 
+/**
+ * Stores the list of applied migrations in a history table in the target database.
+ *
+ * This is the default history storage for {@see Migrator}. It creates the table on first use
+ * and uses the migration connection so history changes share the migration transaction.
+ */
 final class DbMigrationHistory implements MigrationHistoryInterface
 {
     private bool $initialized = false;

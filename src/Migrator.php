@@ -8,6 +8,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Migration\Informer\MigrationInformerInterface;
 
+/**
+ * Applies and reverts migrations and records successful changes through {@see MigrationHistoryInterface}.
+ *
+ * For transactional migrations, it runs the migration and updates its history in the same transaction.
+ */
 final class Migrator
 {
     /**
