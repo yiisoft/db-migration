@@ -100,6 +100,7 @@ final class DatabaseRegistry
             $config->historyTable,
             $config->migrationNameLimit,
             $config->maxSqlOutputLength,
+            $config->history,
         );
         $service = new MigrationService($config->db, $this->injector, $migrator);
         $service->setNewMigrationNamespace($config->newMigrationNamespace);
