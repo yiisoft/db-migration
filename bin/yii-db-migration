@@ -25,7 +25,6 @@ use Yiisoft\Injector\Injector;
 
 $rootPath = dirname(__DIR__, 4);
 
-/** @psalm-suppress UnresolvableInclude, MissingFile */
 require $_composer_autoload_path ?? $rootPath . '/vendor/autoload.php';
 
 $configFile = $rootPath . '/yii-db-migration.php';
@@ -41,8 +40,7 @@ if (!file_exists($configFile)) {
 }
 
 /**
- * @psalm-suppress MissingFile
- * @psalm-var array{
+ * @var array{
  *     container: ContainerInterface|null,
  *     db: ConnectionInterface|null,
  *     databases?: array<string, DatabaseConfig>,

@@ -19,6 +19,9 @@ use function ob_start;
  */
 final class PhpRenderer
 {
+    /**
+     * @param array<string, mixed> $params
+     */
     public function render(string $file, array $params = []): string
     {
         $obInitialLevel = ob_get_level();
@@ -41,9 +44,7 @@ final class PhpRenderer
 
     private function renderer(): void
     {
-        /** @psalm-suppress MixedArgument, PossiblyFalseArgument */
-        extract(func_get_arg(1));
-        /** @psalm-suppress UnresolvableInclude */
+        extract(func_get_arg(1)); // @phpstan-ignore argument.type
         require func_get_arg(0);
     }
 }

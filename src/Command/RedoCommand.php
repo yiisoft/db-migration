@@ -95,7 +95,7 @@ final class RedoCommand extends DatabaseCommand
         $context->migrationService->before($this->getName() ?? '');
 
         $limit = !$input->getOption('all')
-            ? (int) $input->getOption('limit')
+            ? (int) $input->getOption('limit') // @phpstan-ignore cast.int
             : null;
 
         if ($limit !== null && $limit <= 0) {

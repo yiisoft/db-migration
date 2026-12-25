@@ -19,6 +19,9 @@ final class Column
         return $this->name;
     }
 
+    /**
+     * @return string[]
+     */
     public function getDecorators(): array
     {
         return $this->decorators;

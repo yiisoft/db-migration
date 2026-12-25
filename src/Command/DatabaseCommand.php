@@ -47,7 +47,6 @@ abstract class DatabaseCommand extends Command
             if (!$multipleDatabases || $name === DatabaseRegistry::DEFAULT_DATABASE) {
                 $context = $this->createDefaultContext();
             } else {
-                /** @psalm-var DatabaseRegistry $this->additionalDatabases */
                 $context = $this->createContext($this->additionalDatabases->createSetup($name));
             }
 
@@ -74,8 +73,7 @@ abstract class DatabaseCommand extends Command
      *
      * @param InputInterface $input The input interface containing the command options and arguments.
      *
-     * @return string[]|string
-     * @psalm-return non-empty-list<string>|string
+     * @return non-empty-list<string>|string
      */
     protected function resolveDatabaseNamesWithMissingOption(InputInterface $input): array|string
     {
@@ -89,21 +87,21 @@ abstract class DatabaseCommand extends Command
     /**
      * Creates the command context for the default database from the command dependencies.
      *
-     * @psalm-return TContext
+     * @return TContext
      */
     abstract protected function createDefaultContext(): object;
 
     /**
      * Creates the command context for a named database.
      *
-     * @psalm-return TContext
+     * @return TContext
      */
     abstract protected function createContext(DatabaseSetup $setup): object;
 
     /**
      * Executes the command for a single database.
      *
-     * @psalm-param TContext $context
+     * @param TContext $context
      *
      * @return int|null The command exit status, or `null` if the database has an empty result. The command fails if
      * all processed databases have empty results.
@@ -115,14 +113,16 @@ abstract class DatabaseCommand extends Command
     ): ?int;
 
     /**
-     * @return string[]
-     * @psalm-return non-empty-list<string>
+     * @return non-empty-list<string>
      */
     protected function getAvailableDatabaseNames(): array
     {
         return [DatabaseRegistry::DEFAULT_DATABASE, ...($this->additionalDatabases?->getNames() ?? [])];
     }
 
+    /**
+     * @phpstan-assert-if-true !null $this->additionalDatabases
+     */
     protected function isMultipleDatabases(): bool
     {
         return $this->additionalDatabases !== null && $this->additionalDatabases->getNames() !== [];
@@ -131,9 +131,7 @@ abstract class DatabaseCommand extends Command
     /**
      * Resolves names of databases to process.
      *
-     * @return string[]|string The database names, or an error message if the databases can't be resolved.
-     *
-     * @psalm-return non-empty-list<string>|string
+     * @return non-empty-list<string>|string The database names, or an error message if the databases can't be resolved.
      */
     private function resolveDatabaseNames(InputInterface $input): array|string
     {

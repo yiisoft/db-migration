@@ -25,9 +25,7 @@ final class FieldsParser
     ) {}
 
     /**
-     * @return array[]
-     *
-     * @psalm-return array{0:Column[],1:ForeignKey[]}
+     * @return array{0:Column[],1:ForeignKey[]}
      */
     public function parse(
         string $table,
@@ -39,16 +37,16 @@ final class FieldsParser
 
         if (!empty($value)) {
             $fields = explode(',', $value);
-            /** @psalm-var string[] $fields */
+            /** @var string[] $fields */
             foreach ($fields as $field) {
                 $chunks = $this->splitFieldIntoChunks($field);
                 $columnName = (string) array_shift($chunks);
 
-                /** @psalm-var string[] $chunks */
+                /** @var string[] $chunks */
                 foreach ($chunks as $i => $chunk) {
                     if (str_starts_with($chunk, 'foreignKey')) {
                         preg_match('/foreignKey\((\w*)\s?(\w*)\)/', $chunk, $matches);
-                        /** @psalm-suppress PossiblyNullArgument */
+                        /** @var array{0: string, 1: string, 2?: string} $matches */
                         $foreignKeys[] = $this->foreignKeyFactory->create(
                             $table,
                             $columnName,
@@ -65,7 +63,7 @@ final class FieldsParser
                     }
                 }
 
-                /** @psalm-var string[] $chunks */
+                /** @var string[] $chunks */
                 $columns[] = new Column($columnName, $chunks);
             }
         }
@@ -77,6 +75,9 @@ final class FieldsParser
         return [$columns, $foreignKeys];
     }
 
+    /**
+     * @return list<string>
+     */
     private function splitFieldIntoChunks(string $field): array
     {
         $defaultValue = '';
@@ -88,7 +89,7 @@ final class FieldsParser
             $field = str_replace($originalDefaultValue, $defaultValue, $field);
         }
 
-        /** @var string[] $chunks */
+        /** @var list<string> $chunks */
         $chunks = preg_split('/\s?:\s?/', $field, -1, PREG_SPLIT_NO_EMPTY);
 
         if ($defaultValue !== '') {

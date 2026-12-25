@@ -120,9 +120,7 @@ final class MigrationService
     /**
      * Returns the migrations that are not applied.
      *
-     * @return string[] List of new migrations.
-     *
-     * @psalm-return list<class-string>
+     * @return list<class-string> List of new migrations.
      */
     public function getNewMigrations(): array
     {
@@ -141,7 +139,7 @@ final class MigrationService
     /**
      * List of namespaces containing the migration update classes.
      *
-     * @psalm-param string[] $value
+     * @param string[] $value
      */
     public function setSourceNamespaces(array $value): void
     {
@@ -164,7 +162,7 @@ final class MigrationService
      *
      * {@see $newMigrationNamespace}
      *
-     * @psalm-param string[] $value
+     * @param string[] $value
      */
     public function setSourcePaths(array $value): void
     {
@@ -195,13 +193,9 @@ final class MigrationService
     }
 
     /**
-     * @param string[] $classes
+     * @param list<class-string> $classes
      *
-     * @psalm-param list<class-string> $classes
-     *
-     * @return MigrationInterface[]
-     *
-     * @psalm-return list<MigrationInterface>
+     * @return list<MigrationInterface>
      */
     public function makeMigrations(array $classes): array
     {
@@ -223,13 +217,9 @@ final class MigrationService
     }
 
     /**
-     * @param string[] $classes
+     * @param list<class-string> $classes
      *
-     * @psalm-param list<class-string> $classes
-     *
-     * @return RevertibleMigrationInterface[]
-     *
-     * @psalm-return list<RevertibleMigrationInterface>
+     * @return list<RevertibleMigrationInterface>
      */
     public function makeRevertibleMigrations(array $classes): array
     {
@@ -288,15 +278,11 @@ final class MigrationService
     /**
      * Filters migrations by namespaces and paths.
      *
-     * @param string[] $classes Migration classes to be filtered.
+     * @param list<class-string> $classes Migration classes to be filtered.
      * @param string[] $namespaces Namespaces to filter by.
      * @param string[] $paths Paths to filter by.
      *
-     * @return string[] Filtered migration classes.
-     *
-     * @psalm-param list<class-string> $classes
-     *
-     * @psalm-return list<class-string>
+     * @return list<class-string> Filtered migration classes.
      */
     public function filterMigrations(array $classes, array $namespaces = [], array $paths = []): array
     {
@@ -327,7 +313,6 @@ final class MigrationService
             }
 
             foreach ($pathNamespaces as $path => $pathNamespaceList) {
-                /** @psalm-suppress RedundantCondition */
                 if (!in_array($classNamespace, $pathNamespaceList, true)) {
                     continue;
                 }
@@ -369,7 +354,6 @@ final class MigrationService
                 $file = $path . DIRECTORY_SEPARATOR . $class . '.php';
 
                 if (is_file($file)) {
-                    /** @psalm-suppress UnresolvableInclude */
                     require_once $file;
                     $isIncluded = true;
                     break;
@@ -390,11 +374,11 @@ final class MigrationService
     /**
      * Returns the migration paths with namespaces.
      *
-     * @return true[][]
-     * @psalm-return array<string, array<string, true>>
+     * @return array<string, array<string, true>>
      */
     private function findSourcePaths(): array
     {
+        /** @var array<string, array<string, true>> $paths */
         $paths = [];
 
         if ($this->newMigrationPath !== '') {
@@ -431,10 +415,7 @@ final class MigrationService
      */
     private function getNamespacePath(string $namespace): string
     {
-        /**
-         * @psalm-suppress UnresolvableInclude
-         * @psalm-var array<string, list<string>> $map
-         */
+        /** @var array<string, list<string>> $map */
         $map = require $this->getVendorDir() . '/composer/autoload_psr4.php';
 
         foreach ($map as $mapNamespace => $mapDirectories) {
@@ -464,20 +445,15 @@ final class MigrationService
      *
      * @param string $path File path.
      *
-     * @return string[] Namespaces.
-     * @psalm-return list<string>
+     * @return list<string> Namespaces.
      */
     private function getNamespacesFromPath(string $path): array
     {
         $namespaces = [];
-        /** @var string $path */
         $path = realpath($path);
         $path .= DIRECTORY_SEPARATOR;
 
-        /**
-         * @psalm-suppress UnresolvableInclude
-         * @psalm-var array<string, list<string>> $map
-         */
+        /** @var array<string, list<string>> $map */
         $map = require $this->getVendorDir() . '/composer/autoload_psr4.php';
 
         foreach ($map as $namespace => $directories) {
@@ -486,7 +462,6 @@ final class MigrationService
                     continue;
                 }
 
-                /** @var string $directory */
                 $directory = realpath($directory);
                 $directory .= DIRECTORY_SEPARATOR;
 
@@ -504,21 +479,20 @@ final class MigrationService
 
         krsort($namespaces);
 
-        /** @psalm-var list<string> */
+        /** @var list<string> */
         return array_values(array_unique(array_merge(...$namespaces)));
     }
 
     private function getVendorDir(): string
     {
         $class = new ReflectionClass(ClassLoader::class);
-        return dirname($class->getFileName(), 2);
+        return dirname($class->getFileName(), 2); // @phpstan-ignore argument.type
     }
 
     /**
      * Loads migration classes.
      *
-     * @return string[] List of migration classes indexed by their time stamp and file path.
-     * @psalm-return class-string[]
+     * @return class-string[] List of migration classes indexed by their time stamp and file path.
      */
     private function loadMigrationClasses(): array
     {
@@ -556,20 +530,20 @@ final class MigrationService
 
                 foreach (array_keys($namespaces) as $namespace) {
                     if (class_exists($namespace . '\\' . $class, false)) {
-                        /** @psalm-var class-string */
                         $migrations[$sortKey] = $namespace . '\\' . $class;
                         continue 2;
                     }
                 }
 
                 if (class_exists($class, false)) {
-                    /** @psalm-var class-string $class */
+                    /** @var class-string $class */
                     $migrations[$sortKey] = $class;
                 }
             }
             closedir($handle);
         }
 
+        /** @var array<string, class-string> $migrations */
         return $migrations;
     }
 
