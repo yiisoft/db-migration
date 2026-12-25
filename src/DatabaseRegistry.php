@@ -73,9 +73,7 @@ final class DatabaseRegistry
     /**
      * Returns names of additional databases, excluding "default".
      *
-     * @return string[]
-     *
-     * @psalm-return list<string>
+     * @return list<string>
      */
     public function getNames(): array
     {

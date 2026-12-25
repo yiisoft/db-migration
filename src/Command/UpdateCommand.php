@@ -113,6 +113,7 @@ final class UpdateCommand extends DatabaseCommand
             return Command::INVALID;
         }
 
+        /** @var int|string|null $limit */
         $limit = $input->getOption('limit');
 
         if ($limit !== null) {

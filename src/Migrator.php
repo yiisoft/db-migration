@@ -82,7 +82,7 @@ final class Migrator
     }
 
     /**
-     * @psalm-return array<class-string, int|string>
+     * @return array<class-string, int|string>
      */
     public function getHistory(?int $limit = null): array
     {
@@ -98,7 +98,7 @@ final class Migrator
             $query->limit($limit);
         }
 
-        /** @psalm-var array<class-string, int|string> */
+        /** @var array<class-string, int|string> */
         return $query->column();
     }
 
@@ -171,7 +171,6 @@ final class Migrator
         /**
          * Remove these annotations after raise Yii DB version to 2.0
          *
-         * @psalm-suppress UndefinedInterfaceMethod
          * @var string $tableName
          */
         $tableName = $this->db->getQuoter()->getRawTableName($this->historyTable);

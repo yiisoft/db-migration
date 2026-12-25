@@ -18,7 +18,7 @@ use function sprintf;
 final class CommandHelper
 {
     /**
-     * @psalm-param class-string<Command> $commandClass
+     * @param class-string<Command> $commandClass
      */
     public static function getCommandTester(ContainerInterface $container, string $commandClass): CommandTester
     {

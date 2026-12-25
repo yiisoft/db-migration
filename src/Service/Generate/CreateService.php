@@ -22,7 +22,7 @@ final class CreateService
     private ?SymfonyStyle $io = null;
 
     /**
-     * @psalm-var array<string,string>|null
+     * @var array<string,string>|null
      */
     private ?array $templates = null;
 
@@ -137,7 +137,7 @@ final class CreateService
     }
 
     /**
-     * @psalm-param array<string,string> $value
+     * @param array<string,string> $value
      */
     public function setTemplates(array $value = []): void
     {
@@ -150,7 +150,7 @@ final class CreateService
     }
 
     /**
-     * @psalm-assert array<string,string> $this->templates
+     * @phpstan-assert array<string,string> $this->templates
      */
     private function setDefaultTemplates(): void
     {

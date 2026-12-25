@@ -31,11 +31,12 @@ use function substr;
 use function is_string;
 
 /**
- * @psalm-import-type RawFrom from QueryInterface
+ * @phpstan-import-type RawFrom from QueryInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
  */
 final class MigrationBuilder
 {
-    /** @psalm-var class-string<ColumnBuilder> */
+    /** @var class-string<ColumnBuilder>|null */
     private ?string $columnBuilderClass = null;
 
     public function __construct(
@@ -44,7 +45,7 @@ final class MigrationBuilder
         private readonly ?int $maxSqlOutputLength = null,
     ) {}
 
-    /** @psalm-return class-string<ColumnBuilder> */
+    /** @return class-string<ColumnBuilder> */
     public function columnBuilder(): string
     {
         return $this->columnBuilderClass ??= $this->db->getColumnBuilderClass();
@@ -61,7 +62,7 @@ final class MigrationBuilder
      * This method executes the specified SQL statement using {@see ConnectionInterface}.
      *
      * @param string $sql The SQL statement to be executed.
-     * @param array $params Input parameters (name => value) for the SQL execution.
+     * @param ParamsType $params Input parameters (name => value) for the SQL execution.
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -89,7 +90,7 @@ final class MigrationBuilder
      * The method will properly escape the column names and bind the values to be inserted.
      *
      * @param string $table The table that new rows will be inserted into.
-     * @param array $columns The column data (name => value) to be inserted into the table.
+     * @param array<string, mixed> $columns The column data (name => value) to be inserted into the table.
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -108,10 +109,8 @@ final class MigrationBuilder
      * The method will properly escape the column names and bind the values to be inserted.
      *
      * @param string $table The table that new rows will be inserted into.
-     * @param iterable $rows The rows to be batch inserted into the table.
+     * @param iterable<iterable<array-key, mixed>> $rows The rows to be batch inserted into the table.
      * @param string[] $columns The column names.
-     *
-     * @psalm-param iterable<iterable<array-key, mixed>> $rows
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -132,9 +131,7 @@ final class MigrationBuilder
      *
      * @param string $table The table that new rows will be inserted into.
      * @param string[] $columns The column names.
-     * @param iterable $rows The rows to be batch inserted into the table.
-     *
-     * @psalm-param iterable<iterable<array-key, mixed>> $rows
+     * @param iterable<iterable<array-key, mixed>> $rows The rows to be batch inserted into the table.
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -157,13 +154,11 @@ final class MigrationBuilder
      * The method will properly escape the column names and bind the values to be inserted.
      *
      * @param string $table The table that new rows will be inserted into/updated in.
-     * @param array|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
-     * instance of {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
-     * @param array|bool $updateColumns The column data (name => value) to be updated if they already exist.
+     * @param array<string, mixed>|QueryInterface $insertColumns The column data (name => value) to insert into the table
+     * or an instance of {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
+     * @param array<string, mixed>|bool $updateColumns The column data (name => value) to be updated if they already exist.
      * If `true` is passed, the column data will be updated to match the insert column data.
      * If `false` is passed, no update will be performed if the column data already exists.
-     *
-     * @psalm-param array<string, mixed>|QueryInterface $insertColumns
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -186,18 +181,16 @@ final class MigrationBuilder
      * The method will properly escape the column names and bind the values to be updated.
      *
      * @param string $table The table to be updated.
-     * @param array $columns The column data (name => value) to be updated.
-     * @param array|ExpressionInterface|string $condition The condition to put in the `WHERE` part. Please refer to
+     * @param array<string, mixed> $columns The column data (name => value) to be updated.
+     * @param mixed[]|ExpressionInterface|string $condition The condition to put in the `WHERE` part. Please refer to
      * {@see QueryInterface::where()} on how to specify condition.
-     * @param array|ExpressionInterface|string|null $from The condition to put in the `FROM` part. Please refer to
+     * @param RawFrom|null $from The condition to put in the `FROM` part. Please refer to
      * {@see QueryInterface::from()} on how to specify condition.
-     * @param array $params The parameters to be bound to the query.
+     * @param ParamsType $params The parameters to be bound to the query.
      *
      * @throws Exception
      * @throws InvalidConfigException
      * @throws NotSupportedException
-     *
-     * @psalm-param RawFrom|null $from
      */
     public function update(
         string $table,
@@ -216,9 +209,9 @@ final class MigrationBuilder
      * Creates and executes a DELETE SQL statement.
      *
      * @param string $table The table where the data will be deleted from.
-     * @param array|string $condition The condition to put in the `WHERE` part. Please refer to
+     * @param mixed[]|string $condition The condition to put in the `WHERE` part. Please refer to
      * {@see QueryInterface::where()} on how to specify condition.
-     * @param array $params The parameters to be bound to the query.
+     * @param ParamsType $params The parameters to be bound to the query.
      *
      * @throws Exception
      * @throws InvalidConfigException
@@ -267,14 +260,12 @@ final class MigrationBuilder
      * generated SQL.
      *
      * @param string $table The name of the table to be created. The name will be properly quoted by the method.
-     * @param (ColumnInterface|string)[] $columns The columns (name => definition) in the new table.
+     * @param array<string, string|ColumnInterface> $columns The columns (name => definition) in the new table.
      * @param string|null $options Additional SQL fragment that will be appended to the generated SQL.
      *
      * @throws Exception
      * @throws InvalidConfigException
      * @throws NotSupportedException
-     *
-     * @psalm-param array<string, string|ColumnInterface> $columns
      */
     public function createTable(string $table, array $columns, ?string $options = null): void
     {
@@ -451,13 +442,11 @@ final class MigrationBuilder
      *
      * @param string $table The table that the primary key constraint will be added to.
      * @param string $name The name of the primary key constraint.
-     * @param array|string $columns Comma separated string or array of columns that the primary key will consist of.
+     * @param string[]|string $columns Comma separated string or array of columns that the primary key will consist of.
      *
      * @throws Exception
      * @throws InvalidConfigException
      * @throws NotSupportedException
-     *
-     * @psalm-param string[]|string $columns
      */
     public function addPrimaryKey(string $table, string $name, array|string $columns): void
     {
@@ -496,15 +485,14 @@ final class MigrationBuilder
      * @param string $referenceTable The name of the table that the foreign key references to.
      * @param string|string[] $referenceColumns The name of the column that the foreign key references to. If there are
      * many columns, separate them with commas.
-     * @param string|null $delete The `ON DELETE` option. See {@see ReferentialAction} class for possible values.
-     * @param string|null $update The `ON UPDATE` option. See {@see ReferentialAction} class for possible values.
+     * @param ReferentialAction::*|null $delete The `ON DELETE` option. See {@see ReferentialAction} class for possible
+     * values.
+     * @param ReferentialAction::*|null $update The `ON UPDATE` option. See {@see ReferentialAction} class for possible
+     * values.
      *
      * @throws Exception
      * @throws InvalidConfigException
      * @throws NotSupportedException
-     *
-     * @psalm-param ReferentialAction::*|null $delete
-     * @psalm-param ReferentialAction::*|null $update
      */
     public function addForeignKey(
         string $table,
@@ -557,15 +545,13 @@ final class MigrationBuilder
      * @param string|string[] $columns The column(s) that should be included in the index. If there are multiple columns,
      * please separate them by commas or use an array. Each column name will be properly quoted by the method. Quoting
      * will be skipped for column names that include a left parenthesis "(".
-     * @param string|null $indexType The type of the index supported by DBMS {@see IndexType} - for example: `UNIQUE`,
-     * `FULLTEXT`, `SPATIAL`, `BITMAP` or null as default.
+     * @param IndexType::*|null $indexType The type of the index supported by DBMS {@see IndexType} - for example:
+     * `UNIQUE`, `FULLTEXT`, `SPATIAL`, `BITMAP` or null as default.
      * @param string|null $indexMethod The index organization method (with `USING`, not all DBMS).
      *
      * @throws Exception
      * @throws InvalidConfigException
      * @throws NotSupportedException
-     *
-     * @psalm-param IndexType::*|null $indexType
      */
     public function createIndex(
         string $table,
