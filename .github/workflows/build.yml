@@ -37,6 +37,7 @@ jobs:
           - 8.3
           - 8.4
           - 8.5
+          - 8.6
 
     steps:
       - name: Checkout.
@@ -44,8 +45,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install PHP with extensions.
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - name: Install PHP with extensions
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           ini-values: date.timezone='UTC', pcov.directory=${{ github.workspace }}, pcov.exclude=#^(?!(${{ github.workspace }}/config/|${{ github.workspace }}/src/)).*#
@@ -61,7 +62,7 @@ jobs:
         run: vendor/bin/phpunit --testsuite=Migration,Sqlite --coverage-clover=coverage.xml --colors=always --display-warnings --display-deprecations
 
       - name: Upload coverage to Codecov.
-        if: matrix.php == '8.5'
+        if: matrix.php == '8.6'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

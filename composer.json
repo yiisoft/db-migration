@@ -31,7 +31,7 @@
         }
     ],
     "require": {
-        "php": "8.1 - 8.5",
+        "php": "8.1 - 8.6",
         "symfony/console": "^6.0 || ^7.0 || ^8.0",
         "yiisoft/db": "^2.0",
         "yiisoft/injector": "^1.2"
